@@ -1,0 +1,104 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package domen;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
+
+public class GradskiBicikl extends OpstiDomenskiObjekat {
+
+    private Bicikl bicikl;
+    private boolean imaKorpu;
+
+    public GradskiBicikl() {
+    }
+
+    public GradskiBicikl(Bicikl bicikl, boolean imaKorpu) {
+        this.bicikl = bicikl;
+        this.imaKorpu = imaKorpu;
+    }
+
+    public Bicikl getBicikl() {
+        return bicikl;
+    }
+
+    public void setBicikl(Bicikl bicikl) {
+        this.bicikl = bicikl;
+    }
+
+    public boolean isImaKorpu() {
+        return imaKorpu;
+    }
+
+    public void setImaKorpu(boolean imaKorpu) {
+        this.imaKorpu = imaKorpu;
+    }
+
+    @Override
+    public String getNazivTabele() {
+        return "gradski_bicikl";
+    }
+
+    @Override
+    public String getAlijas() {
+        return " gb ";
+    }
+
+    @Override
+    public String getJoin() {
+        return " JOIN bicikl b ON (gb.sifra_bicikla = b.sifra_bicikla) ";
+    }
+
+    @Override
+    public ArrayList<OpstiDomenskiObjekat> getListuSvih(ResultSet rs) throws SQLException {
+        ArrayList<OpstiDomenskiObjekat> lista = new ArrayList<>();
+        while (rs.next()) {
+            Bicikl bicikl = new Bicikl(
+                    rs.getLong("sifra_bicikla"),
+                    rs.getString("naziv_modela"),
+                    rs.getString("naziv_proizvodjaca"),
+                    rs.getInt("cena_po_danu"),
+                    rs.getBoolean("je_zauzet")
+            );
+
+            GradskiBicikl gradskiBicikl = new GradskiBicikl(
+                    bicikl,
+                    rs.getBoolean("ima_korpu")
+            );
+            lista.add(gradskiBicikl);
+        }
+        rs.close();
+        return lista;
+    }
+
+    @Override
+    public String getKoloneZaInsert() {
+        return " (sifra_bicikla, ima_korpu) ";
+    }
+
+    @Override
+    public String getVrednostZaPrimarniKljuc() {
+        return " sifra_bicikla = " + bicikl.getSifraBicikla();
+    }
+
+    @Override
+    public String getVrednostiZaInsert() {
+        return bicikl.getSifraBicikla() + ", " + imaKorpu;
+    }
+
+    @Override
+    public String getVrednostiZaUpdate() {
+        return " ima_korpu=" + imaKorpu;
+    }
+
+    @Override
+    public String getUslov() {
+        return " ORDER BY gb.ima_korpu ASC";
+    }
+    
+}
+
